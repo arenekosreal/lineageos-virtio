@@ -724,7 +724,7 @@ function run-lkm-builder() {
                 return 1
         esac
     done
-    if [[ ! -d "${module_src}" ]] || [[ ! -f "${module_src}/Kconfig" ]]
+    if [[ ! -d "${module_src}" ]] || [[ ! -f "${module_src}/Makefile" ]]
     then
         echo "Invalid module source path ${module_src}."
         return 1
