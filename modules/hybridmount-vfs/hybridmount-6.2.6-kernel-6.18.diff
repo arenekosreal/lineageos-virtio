@@ -1,0 +1,18 @@
+diff --git a/module/vfs/src/hybridmount.c b/module/vfs/src/hybridmount.c
+index 1b65a94..b13d0e8 100644
+--- a/module/vfs/src/hybridmount.c
++++ b/module/vfs/src/hybridmount.c
+@@ -1286,7 +1286,12 @@ out:
+ 
+ static void hm_owned_release(struct dentry *dentry)
+ {
+-    const struct dentry_operations *ops = dentry->d_sb->s_d_op;
++    const struct dentry_operations *ops = dentry->
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0)
++    d_op;
++#else
++    d_sb->s_d_op;
++#endif
+ 
+     /* d_alloc may have initialized native dentry state before our lookup. */
+     if (ops && ops->d_init && ops->d_release)

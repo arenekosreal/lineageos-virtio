@@ -1,0 +1,8 @@
+*.qcow2
+*.fd
+*.img
+*.zip
+aur/
+share/
+workdir-*/
+hybridmount/
