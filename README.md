@@ -183,17 +183,6 @@ For A-only partitions, the kernel seems to be 6.12, while the A/B partitions var
 Please note that the kernel used by virtio_x86_64 target is **NOT** a GKI kernel, that means most of the third-party kernel modules needs to be compiled manually.
 Though you can use vanilla KernelSU's prebuilt module, just ensure KMI version matches the kernel's version.
 
-### Building out-of-tree kernel modules
-
-There is a function in the script for that:
-
-```
-./lineageos-virtio.sh run-lkm-builder --module-src ./path/to/module/src
-```
-
-It builds kernel module against the kernel for your target, but it does not support bazel, it just runs `make modules` after environment variables are set.
-You'll get built kernel module at its source directory.
-
 ### Hide /system modifications
 
 It is recommended that you should use a vfs-based metamodule so the modifications to `/system` are harder to detect.
@@ -206,6 +195,39 @@ Then you can package the built kernel module using the helper function:
 ```
 ./lineageos-virtio.sh pack-hybridmount-lkm
 ```
+
+### Other leaks
+
+If you use root detector app, you may find some points are detected.
+
+#### Selinux
+
+The `u:r:adbroot:s0` is LineageOS itself's shortcome, and is the part of [DirtySepolicy](https://github.com/LSPosed/DirtySepolicy). 
+
+The `system_server` can execmem is introduced in `system/sepolicy/private/system_server.te`:
+
+```
+ifelse(target_requires_insecure_execmem_for_swiftshader, `true',
+  `allow system_server self:process execmem;',
+  on_physical_device(`neverallow system_server self:process execmem;'))
+```
+
+It can be a flag of vm.
+
+#### LSPosed/Vector
+
+See https://github.com/JingMatrix/Vector/issues/918
+
+### Building out-of-tree kernel modules
+
+There is a function in the script for that:
+
+```
+./lineageos-virtio.sh run-lkm-builder --module-src ./path/to/module/src
+```
+
+It builds kernel module against the kernel for your target, but it does not support bazel, it just runs `make modules` after environment variables are set.
+You'll get built kernel module at its source directory.
 
 ## Native Bridge
 
